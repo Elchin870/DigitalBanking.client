@@ -1,45 +1,44 @@
-import { Snackbar, Alert, Stack } from "@mui/material";
+import { Snackbar, Alert } from "@mui/material";
 import { useNotifications } from "../../context/NotificationContext";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function NotificationToast() {
     const { notifications } = useNotifications();
-    const [open, setOpen] = useState(false);
-    const [current, setCurrent] = useState(null);
+    const [queue, setQueue] = useState([]);
 
     useEffect(() => {
-        if (notifications.length > 0) {
-            setCurrent(notifications[0]);
-            setOpen(true);
-        }
+        if (notifications.length === 0) return;
+
+        const latest = notifications[0];
+
+        setQueue(prev => {
+            if (prev.some(n => n.id === latest.id)) return prev;
+            return [...prev, latest];
+        });
     }, [notifications]);
 
     const handleClose = (_, reason) => {
         if (reason === "clickaway") return;
-        setOpen(false);
+        setQueue(prev => prev.slice(1));
     };
 
-    if (!current) return null;
+    if (queue.length === 0) return null;
 
     return (
         <Snackbar
-            open={open}
+            open={true}
             autoHideDuration={5000}
             onClose={handleClose}
             anchorOrigin={{ vertical: "top", horizontal: "right" }}
         >
             <Alert
-                onClose={handleClose}
                 severity="info"
                 variant="filled"
-                sx={{
-                    minWidth: 300,
-                    borderRadius: 2,
-                    boxShadow: 3
-                }}
+                onClose={handleClose}
             >
-                {current.message}
+                {queue[0].message}
             </Alert>
         </Snackbar>
     );
 }
+

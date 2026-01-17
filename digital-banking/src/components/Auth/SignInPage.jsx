@@ -25,6 +25,7 @@ const SignInPage = () => {
             const res = await axios.post(`${API_URL}/auth/login`, data);
 
             sessionStorage.setItem("token", res.data.token);
+            window.dispatchEvent(new Event("storage"));
             const decoded = jwtDecode(res.data.token);
             const role = decoded["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
             sessionStorage.setItem("role", role);
@@ -80,7 +81,7 @@ const SignInPage = () => {
                         <TextField
                             {...register("username", {
                                 required: "Username is required",
-                                minLength: { value: 4, message: "Minimum 4 characters" }
+                                minLength: { value: 3, message: "Minimum 3 characters" }
                             })}
                             label="Username"
                             fullWidth

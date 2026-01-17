@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { Box, Typography, Card, Button, Divider, IconButton, List, ListItem, ListItemText, Chip } from "@mui/material";
+import { Box, Typography, Card, Button, Divider, IconButton, List, ListItem, ListItemText, Chip, Pagination } from "@mui/material";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import Sidebar from "./Sidebar.jsx";
 import { useNavigate } from "react-router-dom";
 import { useNotifications } from "../../context/NotificationContext";
-
 
 const API_URL = "https://localhost:7021/api";
 
@@ -17,6 +16,13 @@ const MainPage = () => {
     const [cards, setCards] = useState([]);
     const [masked, setMasked] = useState(true);
     const [transactions, setTransactions] = useState([]);
+
+    const [page, setPage] = useState(1);
+    const rowsPerPage = 10;
+
+    const handleChangePage = (event, value) => {
+        setPage(value);
+    };
 
     const getAuthHeader = () => ({
         Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -55,8 +61,12 @@ const MainPage = () => {
     }, []);
 
     const mainCard = cards.length > 0 ? cards[0].cardNumber : "";
-
     const displayedBalance = realtimeBalance ?? initialBalance;
+
+    const paginatedTransactions = transactions.slice(
+        (page - 1) * rowsPerPage,
+        page * rowsPerPage
+    );
 
     return (
         <Box sx={{ display: "flex" }}>
@@ -64,7 +74,7 @@ const MainPage = () => {
 
             <Box sx={{ flex: 1, p: 3, ml: { md: "240px" } }}>
                 <Typography variant="h4" mb={3}>
-                    Main Page
+                    DigitalBank
                 </Typography>
 
                 <Card sx={{
@@ -78,7 +88,6 @@ const MainPage = () => {
                     <Typography variant="h4" mt={1} mb={2}>
                         {displayedBalance !== null ? `${displayedBalance}₼` : "Loading..."}
                     </Typography>
-
 
                     <Box display="flex" alignItems="center" gap={1}>
                         <Typography variant="body1">
@@ -117,7 +126,7 @@ const MainPage = () => {
                                 No transactions yet
                             </Typography>
                         ) : (
-                            transactions.map((t) => (
+                            paginatedTransactions.map((t) => (
                                 <ListItem key={t.transactionId} divider>
                                     <ListItemText
                                         primary={
@@ -127,7 +136,6 @@ const MainPage = () => {
                                         }
                                         secondary={new Date(t.executionTime).toLocaleString()}
                                     />
-
                                     <Chip
                                         label={`${t.amount}₼`}
                                         color={t.fromCard === mainCard ? "error" : "success"}
@@ -138,6 +146,16 @@ const MainPage = () => {
                         )}
                     </List>
 
+                    {transactions.length > rowsPerPage && (
+                        <Box display="flex" justifyContent="center" mt={2}>
+                            <Pagination
+                                count={Math.ceil(transactions.length / rowsPerPage)}
+                                page={page}
+                                onChange={handleChangePage}
+                                color="primary"
+                            />
+                        </Box>
+                    )}
                 </Card>
             </Box>
         </Box>
